@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GIP Rwanda Translator</title>
+  <meta name="description" content="Kinyarwanda ↔ English translator for GIP Rwanda Community — students and remote teams." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --green-dark:  #1a4a08;
+      --green-mid:   #2e7d14;
+      --green-main:  #3d9e1f;
+      --green-light: #d4edbc;
+      --green-pale:  #f0f9e8;
+      --gold:        #e8a020;
+      --gold-pale:   #fdf3dc;
+      --sky:         #e8f4fd;
+      --text:        #1a1a1a;
+      --text-muted:  #5a5a5a;
+      --text-faint:  #9a9a9a;
+      --border:      rgba(0,0,0,0.10);
+      --border-md:   rgba(0,0,0,0.16);
+      --white:       #ffffff;
+      --surface:     #f8faf6;
+      --radius-sm:   8px;
+      --radius-md:   12px;
+      --radius-lg:   18px;
+      --radius-xl:   24px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { font-size: 16px; scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--surface);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      background: var(--green-dark);
+      color: #fff;
+      padding: 0 1.5rem;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 8px rgba(0,0,0,0.18);
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .topbar-logo {
+      width: 34px;
+      height: 34px;
+      background: var(--green-main);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'DM Serif Display', serif;
+      font-size: 15px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .topbar-name {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: #fff;
+    }
+    .topbar-name span {
+      color: var(--green-light);
+    }
+    .topbar-badge {
+      font-size: 11px;
+      background: var(--green-main);
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    /* ── LAYOUT ── */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 0;
+      gap: 1rem;
+    }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 5px;
+    }
+    .tab {
+      flex: 1;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      border: none;
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.18s;
+      font-family: 'DM Sans', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .tab.active {
+      background: var(--green-dark);
+      color: #fff;
+    }
+    .tab:not(.active):hover {
+      background: var(--green-pale);
+      color: var(--green-dark);
+    }
+
+    /* ── PANEL VIEWS ── */
+    .panel { display: none; flex-direction: column; gap: 1rem; }
+    .panel.active { display: flex; }
+
+    /* ── TRANSLATE PANEL ── */
+    .lang-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 8px;
+    }
+    .lang-btn {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1.5px solid transparent;
+      border-radius: var(--radius-md);
+      background: transparent;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.18s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .lang-btn.active {
+      background: var(--green-pale);
+      border-color: var(--green-main);
+      color: var(--green-dark);
+    }
+    .lang-btn:not(.active):hover {
+      background: var(--surface);
+    }
+    .swap-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border-md);
+      background: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      color: var(--text-muted);
+      transition: all 0.18s;
+      flex-shrink: 0;
+    }
+    .swap-btn:hover {
+      background: var(--green-pale);
+      color: var(--green-dark);
+      border-color: var(--green-main);
+      transform: rotate(180deg);
+    }
+
+    .translate-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 600px) {
+      .translate-grid { grid-template-columns: 1fr; }
+    }
+
+    .trans-box {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      min-height: 200px;
+    }
+    .trans-box-header {
+      padding: 10px 14px 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .trans-box-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .trans-box-actions {
+      display: flex;
+      gap: 4px;
+    }
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: var(--text-faint);
+      transition: all 0.15s;
+    }
+    .icon-btn:hover { background: var(--surface); color: var(--green-dark); }
+    .icon-btn.active-speak { color: var(--green-main); }
+
+    textarea.trans-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--text);
+      background: transparent;
+      min-height: 160px;
+    }
+    textarea.trans-input::placeholder { color: var(--text-faint); }
+
+    .trans-output-text {
+      flex: 1;
+      padding: 14px;
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--text);
+      min-height: 160px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .trans-output-text.placeholder { color: var(--text-faint); font-style: italic; }
+    .trans-output-text.loading { color: var(--text-faint); }
+
+    .char-count {
+      padding: 6px 14px;
+      font-size: 11px;
+      color: var(--text-faint);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .char-count span.warn { color: #c0392b; }
+
+    .translate-btn {
+      padding: 13px 28px;
+      background: var(--green-dark);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-lg);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.18s;
+      width: 100%;
+    }
+    .translate-btn:hover:not(:disabled) { background: var(--green-mid); transform: translateY(-1px); }
+    .translate-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* ── QUICK PHRASES ── */
+    .phrases-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 8px;
+    }
+    .phrase-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .phrase-card:hover {
+      border-color: var(--green-main);
+      background: var(--green-pale);
+      transform: translateY(-1px);
+    }
+    .phrase-rw { font-size: 14px; font-weight: 600; color: var(--green-dark); }
+    .phrase-en { font-size: 12px; color: var(--text-muted); }
+    .phrase-cat {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-faint);
+      margin-top: 2px;
+    }
+
+    /* ── HISTORY ── */
+    .history-list { display: flex; flex-direction: column; gap: 8px; }
+    .history-item {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .history-item:hover { border-color: var(--green-main); background: var(--green-pale); }
+    .history-texts { flex: 1; min-width: 0; }
+    .history-orig { font-size: 13px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .history-trans { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .history-meta { font-size: 11px; color: var(--text-faint); white-space: nowrap; }
+    .history-dir {
+      font-size: 10px;
+      background: var(--green-light);
+      color: var(--green-dark);
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .empty-history {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-faint);
+      font-size: 14px;
+    }
+    .empty-icon { font-size: 40px; margin-bottom: 10px; }
+
+    /* ── TIPS PANEL ── */
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 10px;
+    }
+    .tip-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tip-icon { font-size: 24px; }
+    .tip-title { font-size: 14px; font-weight: 600; color: var(--text); }
+    .tip-body { font-size: 13px; color: var(--text-muted); line-height: 1.55; }
+
+    /* ── SECTION HEADER ── */
+    .section-head {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-faint);
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--green-dark);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 999;
+      white-space: nowrap;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      margin-top: 1.5rem;
+      padding: 14px 1rem;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      background: var(--white);
+    }
+    .footer-text {
+      font-size: 12px;
+      color: var(--text-faint);
+      line-height: 1.7;
+    }
+    .footer-brand { color: var(--green-dark); font-weight: 600; }
+    .footer-flag { font-size: 14px; }
+
+    /* ── ERROR BANNER ── */
+    .error-banner {
+      background: #fdecea;
+      border: 1px solid #f4b8b5;
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #a32d2d;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+    .error-banner.show { display: flex; }
+
+    /* ── SPINNER ── */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    .translate-btn.loading .spinner { display: block; }
+    .translate-btn.loading .btn-text { display: none; }
+
+    /* ── CHAR WARN ── */
+    .char-over { color: #c0392b !important; }
+  </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <div class="topbar-logo">GIP</div>
+    <div class="topbar-name">GIP Rwanda <span>Translator</span></div>
+  </div>
+  <div class="topbar-badge">🇷🇼 Kinyarwanda ↔ English</div>
+</header>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- TABS -->
+  <nav class="tabs" role="tablist">
+    <button class="tab active" role="tab" data-tab="translate" onclick="switchTab('translate', this)">
+      ⇄ Translate
+    </button>
+    <button class="tab" role="tab" data-tab="phrases" onclick="switchTab('phrases', this)">
+      💬 Quick Phrases
+    </button>
+    <button class="tab" role="tab" data-tab="history" onclick="switchTab('history', this)">
+      🕐 History
+    </button>
+    <button class="tab" role="tab" data-tab="tips" onclick="switchTab('tips', this)">
+      💡 Tips
+    </button>
+  </nav>
+
+  <!-- ══ TRANSLATE PANEL ══ -->
+  <div class="panel active" id="tab-translate">
+
+    <!-- Lang bar -->
+    <div class="lang-bar">
+      <button class="lang-btn active" id="btn-from" onclick="setDirection('rw-en')">
+        🇷🇼 Kinyarwanda
+      </button>
+      <button class="swap-btn" onclick="swapLangs()" title="Swap languages" aria-label="Swap languages">⇄</button>
+      <button class="lang-btn" id="btn-to" onclick="setDirection('en-rw')">
+        🇬🇧 English
+      </button>
+    </div>
+
+    <!-- Error -->
+    <div class="error-banner" id="error-banner">
+      ⚠️ <span id="error-msg">Something went wrong. Please try again.</span>
+    </div>
+
+    <!-- Text boxes -->
+    <div class="translate-grid">
+      <!-- INPUT -->
+      <div class="trans-box">
+        <div class="trans-box-header">
+          <span class="trans-box-label" id="label-src">Kinyarwanda</span>
+          <div class="trans-box-actions">
+            <button class="icon-btn" title="Clear" onclick="clearInput()">✕</button>
+            <button class="icon-btn" title="Speak" id="speak-src-btn" onclick="speakText('src')">🔊</button>
+          </div>
+        </div>
+        <textarea
+          class="trans-input"
+          id="input-text"
+          placeholder="Andika hano… (Type here…)"
+          maxlength="2000"
+          oninput="onInputChange()"
+          onkeydown="onKeyDown(event)"
+          autofocus
+        ></textarea>
+        <div class="char-count">
+          <span id="char-count">0 / 2000</span>
+          <span style="color:var(--text-faint); font-size:11px">Enter to translate</span>
+        </div>
+      </div>
+
+      <!-- OUTPUT -->
+      <div class="trans-box">
+        <div class="trans-box-header">
+          <span class="trans-box-label" id="label-tgt">English</span>
+          <div class="trans-box-actions">
+            <button class="icon-btn" title="Copy" onclick="copyOutput()">⎘</button>
+            <button class="icon-btn" title="Speak" id="speak-tgt-btn" onclick="speakText('tgt')">🔊</button>
+          </div>
+        </div>
+        <div class="trans-output-text placeholder" id="output-text">Translation will appear here…</div>
+        <div class="char-count" id="output-char-count" style="visibility:hidden">
+          <span id="output-char-val">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Translate button -->
+    <button class="translate-btn" id="translate-btn" onclick="translate()" disabled>
+      <span class="btn-text">Translate →</span>
+      <div class="spinner"></div>
+    </button>
+
+  </div>
+
+  <!-- ══ PHRASES PANEL ══ -->
+  <div class="panel" id="tab-phrases">
+    <p class="section-head">Common phrases — click to translate instantly</p>
+    <div class="phrases-grid" id="phrases-grid"></div>
+  </div>
+
+  <!-- ══ HISTORY PANEL ══ -->
+  <div class="panel" id="tab-history">
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <p class="section-head">Recent translations</p>
+      <button class="icon-btn" onclick="clearHistory()" title="Clear history" style="font-size:12px; color:var(--text-muted); padding: 4px 8px; width:auto; border-radius:var(--radius-sm);">Clear all</button>
+    </div>
+    <div class="history-list" id="history-list">
+      <div class="empty-history">
+        <div class="empty-icon">🕐</div>
+        Your translation history will appear here.
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TIPS PANEL ══ -->
+  <div class="panel" id="tab-tips">
+    <p class="section-head">Using this tool effectively</p>
+    <div class="tips-grid">
+      <div class="tip-card">
+        <div class="tip-icon">⌨️</div>
+        <div class="tip-title">Keyboard shortcut</div>
+        <div class="tip-body">Press <strong>Enter</strong> to translate instantly. Use <strong>Shift+Enter</strong> to add a new line to your text.</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">⇄</div>
+        <div class="tip-title">Swap direction</div>
+        <div class="tip-body">Click the ⇄ button between language names to flip between Kinyarwanda→English and English→Kinyarwanda.</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">⎘</div>
+        <div class="tip-title">Copy & paste</div>
+        <div class="tip-body">Click the copy button ⎘ on the translation result to paste it directly into WhatsApp, Slack, email, or any chat.</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">💬</div>
+        <div class="tip-title">Quick phrases</div>
+        <div class="tip-body">Use the Quick Phrases tab for common greetings and work expressions. Click any phrase to translate it instantly.</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🔊</div>
+        <div class="tip-title">Text-to-speech</div>
+        <div class="tip-body">Click the 🔊 speaker icon to hear the text read aloud. Useful for learning pronunciation of Kinyarwanda words.</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🕐</div>
+        <div class="tip-title">Translation history</div>
+        <div class="tip-body">Your last 30 translations are saved locally in your browser. Click any history item to reload it.</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">📝</div>
+        <div class="tip-title">Sentence context</div>
+        <div class="tip-body">Translate full sentences for best accuracy. Single words may have multiple meanings — context helps the AI pick the right one.</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🌐</div>
+        <div class="tip-title">Powered by AI</div>
+        <div class="tip-body">Translations use Claude AI. Always review important messages, especially for formal work communications.</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <p class="footer-text">
+    <span class="footer-flag">🇷🇼</span>
+    Created by <span class="footer-brand">GIP Rwanda Community</span> · Connecting students &amp; teams across borders · Kinyarwanda ↔ English
+  </p>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+  /* ─── STATE ─── */
+  let direction = 'rw-en'; // 'rw-en' | 'en-rw'
+  let isLoading = false;
+  let debounceTimer = null;
+  let currentOutput = '';
+
+  const LANGS = {
+    'rw-en': { src: 'Kinyarwanda', tgt: 'English', srcFlag: '🇷🇼', tgtFlag: '🇬🇧', placeholder: 'Andika hano… (Type here…)' },
+    'en-rw': { src: 'English', tgt: 'Kinyarwanda', srcFlag: '🇬🇧', tgtFlag: '🇷🇼', placeholder: 'Type in English…' },
+  };
+
+  /* ─── TABS ─── */
+  function switchTab(id, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    btn.classList.add('active');
+    if (id === 'history') renderHistory();
+  }
+
+  /* ─── LANG DIRECTION ─── */
+  function setDirection(dir) {
+    direction = dir;
+    updateLangBar();
+    resetOutput();
+  }
+
+  function swapLangs() {
+    direction = direction === 'rw-en' ? 'en-rw' : 'rw-en';
+    updateLangBar();
+    const inputEl = document.getElementById('input-text');
+    const prevOutput = currentOutput;
+    inputEl.value = prevOutput;
+    resetOutput();
+    onInputChange();
+    if (prevOutput.trim()) translate();
+  }
+
+  function updateLangBar() {
+    const l = LANGS[direction];
+    document.getElementById('btn-from').textContent = l.srcFlag + ' ' + l.src;
+    document.getElementById('btn-to').textContent = l.tgtFlag + ' ' + l.tgt;
+    document.getElementById('btn-from').classList.add('active');
+    document.getElementById('btn-to').classList.remove('active');
+    document.getElementById('label-src').textContent = l.src;
+    document.getElementById('label-tgt').textContent = l.tgt;
+    document.getElementById('input-text').placeholder = l.placeholder;
+  }
+
+  /* ─── INPUT EVENTS ─── */
+  function onInputChange() {
+    const val = document.getElementById('input-text').value;
+    const len = val.length;
+    const countEl = document.getElementById('char-count');
+    countEl.textContent = len + ' / 2000';
+    countEl.className = len > 1800 ? 'char-over' : '';
+    document.getElementById('translate-btn').disabled = len === 0 || isLoading;
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => { if (val.trim()) translate(); }, 900);
+  }
+
+  function onKeyDown(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      translate();
+    }
+  }
+
+  function clearInput() {
+    document.getElementById('input-text').value = '';
+    resetOutput();
+    onInputChange();
+    document.getElementById('input-text').focus();
+  }
+
+  function resetOutput() {
+    currentOutput = '';
+    const el = document.getElementById('output-text');
+    el.textContent = 'Translation will appear here…';
+    el.className = 'trans-output-text placeholder';
+    document.getElementById('output-char-count').style.visibility = 'hidden';
+    hideError();
+  }
+
+  /* ─── TRANSLATE ─── */
+  async function translate() {
+    const text = document.getElementById('input-text').value.trim();
+    if (!text || isLoading) return;
+    clearTimeout(debounceTimer);
+    setLoading(true);
+    hideError();
+
+    const l = LANGS[direction];
+
+    try {
+      const res = await fetch('/api/translate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, from: l.src, to: l.tgt }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Translation failed.');
+
+      currentOutput = data.translation;
+      const el = document.getElementById('output-text');
+      el.textContent = data.translation;
+      el.className = 'trans-output-text';
+      document.getElementById('output-char-val').textContent = data.translation.length + ' characters';
+      document.getElementById('output-char-count').style.visibility = 'visible';
+      saveHistory(text, data.translation, direction);
+    } catch (err) {
+      showError(err.message || 'Could not translate. Check your connection.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function setLoading(v) {
+    isLoading = v;
+    const btn = document.getElementById('translate-btn');
+    btn.disabled = v;
+    btn.classList.toggle('loading', v);
+    if (v) {
+      const el = document.getElementById('output-text');
+      el.textContent = 'Translating…';
+      el.className = 'trans-output-text loading';
+    }
+  }
+
+  /* ─── COPY ─── */
+  function copyOutput() {
+    if (!currentOutput) return;
+    navigator.clipboard.writeText(currentOutput).then(() => showToast('Copied to clipboard ✓'));
+  }
+
+  /* ─── SPEAK ─── */
+  function speakText(which) {
+    if (!window.speechSynthesis) { showToast('Speech not supported in this browser'); return; }
+    const text = which === 'src'
+      ? document.getElementById('input-text').value
+      : currentOutput;
+    if (!text) return;
+    const l = LANGS[direction];
+    const lang = which === 'src'
+      ? (direction === 'rw-en' ? 'rw' : 'en-US')
+      : (direction === 'rw-en' ? 'en-US' : 'rw');
+    window.speechSynthesis.cancel();
+    const utt = new SpeechSynthesisUtterance(text);
+    utt.lang = lang;
+    window.speechSynthesis.speak(utt);
+  }
+
+  /* ─── ERROR ─── */
+  function showError(msg) {
+    document.getElementById('error-msg').textContent = msg;
+    document.getElementById('error-banner').classList.add('show');
+    resetOutput();
+  }
+  function hideError() {
+    document.getElementById('error-banner').classList.remove('show');
+  }
+
+  /* ─── TOAST ─── */
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  /* ─── HISTORY ─── */
+  function saveHistory(orig, trans, dir) {
+    let h = getHistory();
+    h.unshift({ orig, trans, dir, time: Date.now() });
+    if (h.length > 30) h = h.slice(0, 30);
+    localStorage.setItem('gip_history', JSON.stringify(h));
+  }
+
+  function getHistory() {
+    try { return JSON.parse(localStorage.getItem('gip_history') || '[]'); } catch { return []; }
+  }
+
+  function clearHistory() {
+    localStorage.removeItem('gip_history');
+    renderHistory();
+    showToast('History cleared');
+  }
+
+  function renderHistory() {
+    const h = getHistory();
+    const el = document.getElementById('history-list');
+    if (!h.length) {
+      el.innerHTML = '<div class="empty-history"><div class="empty-icon">🕐</div>Your translation history will appear here.</div>';
+      return;
+    }
+    el.innerHTML = h.map((item, i) => {
+      const label = item.dir === 'rw-en' ? 'RW → EN' : 'EN → RW';
+      const time = new Date(item.time).toLocaleString('en-GB', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+      return `<div class="history-item" onclick="loadHistory(${i})">
+        <div class="history-texts">
+          <div class="history-orig">${escHtml(item.orig)}</div>
+          <div class="history-trans">${escHtml(item.trans)}</div>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0">
+          <span class="history-dir">${label}</span>
+          <span class="history-meta">${time}</span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function loadHistory(i) {
+    const h = getHistory();
+    const item = h[i];
+    if (!item) return;
+    direction = item.dir;
+    updateLangBar();
+    document.getElementById('input-text').value = item.orig;
+    currentOutput = item.trans;
+    const el = document.getElementById('output-text');
+    el.textContent = item.trans;
+    el.className = 'trans-output-text';
+    document.getElementById('output-char-val').textContent = item.trans.length + ' characters';
+    document.getElementById('output-char-count').style.visibility = 'visible';
+    onInputChange();
+    switchTab('translate', document.querySelector('[data-tab="translate"]'));
+    showToast('Loaded from history');
+  }
+
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  /* ─── QUICK PHRASES ─── */
+  const PHRASES = [
+    { rw: 'Muraho', en: 'Hello', cat: 'Greetings' },
+    { rw: 'Mwaramutse', en: 'Good morning', cat: 'Greetings' },
+    { rw: 'Mwiriwe', en: 'Good evening', cat: 'Greetings' },
+    { rw: 'Amakuru?', en: 'How are you?', cat: 'Greetings' },
+    { rw: 'Ndi mwiza, murakoze', en: 'I am fine, thank you', cat: 'Greetings' },
+    { rw: 'Murakoze cyane', en: 'Thank you very much', cat: 'Courtesy' },
+    { rw: 'Murakaza neza', en: 'Welcome', cat: 'Courtesy' },
+    { rw: 'Urabeho', en: 'Goodbye', cat: 'Courtesy' },
+    { rw: 'Mbabarira', en: 'Sorry / Excuse me', cat: 'Courtesy' },
+    { rw: 'Yego', en: 'Yes', cat: 'Basics' },
+    { rw: 'Oya', en: 'No', cat: 'Basics' },
+    { rw: 'Ndabizi', en: 'I understand', cat: 'Basics' },
+    { rw: 'Sinabizi', en: 'I do not understand', cat: 'Basics' },
+    { rw: 'Mushobora gusubiramo?', en: 'Can you repeat that?', cat: 'Basics' },
+    { rw: 'Ikiganiro kizatangira', en: 'The meeting will start', cat: 'Work' },
+    { rw: 'Ndasabwa gufasha', en: 'I need help', cat: 'Work' },
+    { rw: 'Raporo yatowe', en: 'The report is ready', cat: 'Work' },
+    { rw: 'Tuganire ejo', en: 'Let\'s talk tomorrow', cat: 'Work' },
+    { rw: 'Umurimo warangiye', en: 'The task is done', cat: 'Work' },
+    { rw: 'Ufite ikibazo?', en: 'Do you have a question?', cat: 'Work' },
+    { rw: 'Ndakubuza', en: 'I will contact you', cat: 'Work' },
+    { rw: 'Igihe nzashyira', en: 'Deadline / time I will set', cat: 'Work' },
+    { rw: 'Amahirwe', en: 'Good luck', cat: 'Study' },
+    { rw: 'Gusobanukirwa', en: 'To understand', cat: 'Study' },
+    { rw: 'Biga neza', en: 'Study well', cat: 'Study' },
+  ];
+
+  function renderPhrases() {
+    const grid = document.getElementById('phrases-grid');
+    grid.innerHTML = PHRASES.map(p => `
+      <div class="phrase-card" onclick="usePhrase('${escHtml(p.rw)}')">
+        <div class="phrase-rw">${escHtml(p.rw)}</div>
+        <div class="phrase-en">${escHtml(p.en)}</div>
+        <div class="phrase-cat">${escHtml(p.cat)}</div>
+      </div>
+    `).join('');
+  }
+
+  function usePhrase(rw) {
+    direction = 'rw-en';
+    updateLangBar();
+    document.getElementById('input-text').value = rw;
+    onInputChange();
+    switchTab('translate', document.querySelector('[data-tab="translate"]'));
+    translate();
+  }
+
+  /* ─── INIT ─── */
+  renderPhrases();
+  updateLangBar();
+</script>
+</body>
+</html>

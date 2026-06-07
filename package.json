@@ -1,0 +1,16 @@
+{
+  "name": "gip-rwanda-translator",
+  "version": "1.0.0",
+  "description": "Kinyarwanda ↔ English translator for GIP Rwanda Community",
+  "private": true,
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod"
+  },
+  "devDependencies": {
+    "vercel": "^34.0.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
